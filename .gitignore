@@ -1,0 +1,21 @@
+# Estado de Terraform — NUNCA subir al repositorio
+*.tfstate
+*.tfstate.backup
+*.tfstate.lock.info
+
+# Directorio de plugins descargados por terraform init
+.terraform/
+.terraform.lock.hcl
+
+# Variables con valores sensibles
+*.tfvars
+*.tfvars.json
+
+# Credenciales y llaves SSH
+*.pem
+*.key
+credentials
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
