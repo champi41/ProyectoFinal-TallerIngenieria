@@ -1,6 +1,6 @@
 variable "region" {
   type        = string
-  description = "Región AWS donde se desplegará la infraestructura"
+  description = "Region AWS donde se desplegara la infraestructura"
   default     = "us-east-1"
 }
 
@@ -24,7 +24,7 @@ variable "vpc_cidr" {
 
 variable "subnet_cidr" {
   type        = string
-  description = "Bloque CIDR de la subred pública"
+  description = "Bloque CIDR de la subred publica"
   default     = "10.0.1.0/24"
 }
 
@@ -44,4 +44,10 @@ variable "ami_id" {
   type        = string
   description = "AMI de Amazon Linux 2023 para la instancia EC2"
   default     = "ami-0c02fb55956c7d316"
+}
+
+variable "alarm_email" {
+  type        = string
+  description = "Email para recibir alertas de CloudWatch"
+  default     = "admin@agendapro.cl"
 }

@@ -3,32 +3,32 @@ output "vpc_id" {
   value       = aws_vpc.main.id
 }
 
-output "subnet_id" {
-  description = "ID de la subred pública"
-  value       = aws_subnet.public.id
-}
-
 output "ec2_public_ip" {
-  description = "IP pública de la instancia EC2 (servidor web)"
+  description = "IP publica de la instancia EC2"
   value       = aws_instance.web.public_ip
 }
 
-output "ec2_public_dns" {
-  description = "DNS público de la instancia EC2"
-  value       = aws_instance.web.public_dns
+output "web_url" {
+  description = "URL para acceder a la aplicacion"
+  value       = "http://${aws_instance.web.public_ip}:3000"
 }
 
-output "web_url" {
-  description = "URL para acceder a la aplicación web"
-  value       = "http://${aws_instance.web.public_ip}"
+output "dynamodb_table" {
+  description = "Nombre de la tabla DynamoDB"
+  value       = aws_dynamodb_table.reservas.name
 }
 
 output "s3_bucket_name" {
-  description = "Nombre del bucket S3 para assets estáticos"
+  description = "Nombre del bucket S3"
   value       = aws_s3_bucket.assets.bucket
 }
 
-output "s3_bucket_arn" {
-  description = "ARN del bucket S3"
-  value       = aws_s3_bucket.assets.arn
+output "iam_role_arn" {
+  description = "ARN del rol IAM asignado a la EC2"
+  value       = aws_iam_role.ec2_role.arn
+}
+
+output "cloudwatch_alarm" {
+  description = "Nombre de la alarma de CloudWatch"
+  value       = aws_cloudwatch_metric_alarm.cpu_alto.alarm_name
 }
