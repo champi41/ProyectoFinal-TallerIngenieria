@@ -40,10 +40,10 @@ variable "instance_type" {
   default     = "t3.micro"
 }
 
-variable "ami_id" {
+variable "ssh_allowed_cidr" {
   type        = string
-  description = "AMI de Amazon Linux 2023 para la instancia EC2"
-  default     = "ami-0c02fb55956c7d316"
+  description = "CIDR autorizado para acceso SSH a la instancia EC2"
+  default     = "0.0.0.0/32"
 }
 
 variable "alarm_email" {
