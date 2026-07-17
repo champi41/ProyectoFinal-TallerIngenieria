@@ -1,0 +1,48 @@
+services:
+  localstack:
+    image: localstack/localstack:3.7
+    container_name: agendapro-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=dynamodb,s3
+      - AWS_DEFAULT_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./docker/localstack/ready.d:/etc/localstack/init/ready.d
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: agendapro-backend
+    depends_on:
+      - localstack
+    environment:
+      - PORT=3000
+      - AWS_REGION=us-east-1
+      - AWS_ENDPOINT=http://localstack:4566
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - DYNAMODB_TABLE=agendapro-reservas
+      - S3_BUCKET_NAME=agendapro-assets-dev
+      - PROFESSIONAL_USERNAME=profesional
+      - PROFESSIONAL_PASSWORD=AgendaPro2026!
+      - JWT_SECRET=change-me-agendapro-jwt-secret
+      - FRONTEND_ORIGIN=http://localhost:8080
+    ports:
+      - "3000:3000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+    container_name: agendapro-frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"

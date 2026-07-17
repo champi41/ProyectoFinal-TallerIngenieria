@@ -1,49 +1,39 @@
 output "vpc_id" {
-  description = "ID de la VPC principal"
+  description = "ID de la VPC"
   value       = aws_vpc.main.id
 }
 
-output "instance_id" {
-  description = "ID de la instancia EC2"
-  value       = aws_instance.web.id
+output "ecr_repository_backend_url" {
+  description = "URL del ECR para el Backend"
+  value       = aws_ecr_repository.backend.repository_url
 }
 
-output "ec2_public_ip" {
-  description = "IP publica de la instancia EC2"
-  value       = aws_instance.web.public_ip
-}
-
-output "ec2_public_dns" {
-  description = "DNS publica de la instancia EC2"
-  value       = aws_instance.web.public_dns
+output "cloudfront_domain_name" {
+  description = "URL del CloudFront (Usa HTTPS)"
+  value       = aws_cloudfront_distribution.cdn.domain_name
 }
 
 output "web_url" {
-  description = "URL para acceder a la aplicacion"
-  value       = "http://${aws_instance.web.public_ip}"
+  description = "URL Principal de Acceso (HTTPS)"
+  value       = "https://${aws_cloudfront_distribution.cdn.domain_name}"
+}
+
+output "frontend_s3_bucket" {
+  description = "Bucket S3 donde reside el Frontend"
+  value       = aws_s3_bucket.frontend.id
 }
 
 output "dynamodb_table" {
-  description = "Nombre de la tabla DynamoDB"
+  description = "Tabla de Reservas"
   value       = aws_dynamodb_table.reservas.name
 }
 
-output "s3_bucket_name" {
-  description = "Nombre del bucket S3"
-  value       = aws_s3_bucket.assets.bucket
-}
-
-output "iam_role_arn" {
-  description = "ARN del rol IAM asignado a la EC2"
-  value       = aws_iam_role.ec2_role.arn
+output "lambda_function_arn" {
+  description = "ARN de la Lambda"
+  value       = aws_lambda_function.notificador.arn
 }
 
 output "sns_topic_arn" {
-  description = "ARN del topic SNS usado para alertas"
+  description = "ARN del Topic SNS"
   value       = aws_sns_topic.alertas.arn
-}
-
-output "cloudwatch_alarm" {
-  description = "Nombre de la alarma de CloudWatch"
-  value       = aws_cloudwatch_metric_alarm.cpu_alto.alarm_name
 }

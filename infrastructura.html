@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgendaPro - Infraestructura AWS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    :root {
+      --bg-dark: #070a13;
+      --card-bg: #0f172a;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      
+      /* Colors de la Leyenda / Infraestructura */
+      --color-cf: #06b6d4;
+      --color-s3: #f97316;
+      --color-alb: #a855f7;
+      --color-ecs: #22d3ee;
+      --color-dynamo: #4ade80;
+      --color-lambda: #fbbf24;
+      --color-sns: #f43f5e;
+      --color-s3b: #0ea5e9;
+      --color-iam: #c084fc;
+      --color-cw: #f472b6;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 2rem;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 2.5rem;
+    }
+
+    h1 {
+      font-size: 2.25rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #67e8f9, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    /* Leyenda */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 3rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.9rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .legend-dot.cf { background: var(--color-cf); }
+    .legend-dot.s3 { background: var(--color-s3); }
+    .legend-dot.alb { background: var(--color-alb); }
+    .legend-dot.ecs { background: var(--color-ecs); }
+    .legend-dot.dynamo { background: var(--color-dynamo); }
+    .legend-dot.lambda { background: var(--color-lambda); }
+    .legend-dot.sns { background: var(--color-sns); }
+    .legend-dot.s3b { background: var(--color-s3b); }
+    .legend-dot.iam { background: var(--color-iam); }
+    .legend-dot.cw { background: var(--color-cw); }
+
+    /* Estilos del Esquema Visual con Divs */
+    .architecture-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      position: relative;
+    }
+
+    /* Tarjetas y Bloques */
+    .block {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      position: relative;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .block:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.7);
+    }
+
+    .block-title {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Conectores Visuales Internos */
+    .badge {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 600;
+      color: #000;
+    }
+
+    .badge-cf { background: var(--color-cf); }
+    .badge-s3 { background: var(--color-s3); }
+    .badge-alb { background: var(--color-alb); color: #fff; }
+    .badge-ecs { background: var(--color-ecs); }
+    .badge-dynamo { background: var(--color-dynamo); }
+    .badge-lambda { background: var(--color-lambda); }
+    .badge-sns { background: var(--color-sns); color: #fff; }
+    .badge-s3b { background: var(--color-s3b); color: #fff; }
+    .badge-cw { background: var(--color-cw); }
+
+    /* Fila 1: Usuarios */
+    .users-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .user-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed rgba(255, 255, 255, 0.1);
+      padding: 1rem;
+      border-radius: 0.75rem;
+      text-align: center;
+    }
+
+    .user-card h3 {
+      font-size: 1rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .user-card p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Flujos Intermedios */
+    .flow-arrow {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      margin: -0.5rem 0;
+      user-select: none;
+    }
+
+    /* Fila 3: S3 y ALB Splits */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 850px) {
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .list-details {
+      list-style: none;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.75rem;
+    }
+
+    .list-details li {
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .list-details li::before {
+      content: "•";
+      color: var(--text-muted);
+    }
+
+    /* Fila 4: VPC Subnets e Infraestructura de datos */
+    .vpc-container {
+      border: 1px solid rgba(168, 85, 247, 0.2); /* Sutil tinte morado */
+      background: radial-gradient(circle at top left, rgba(168, 85, 247, 0.03), transparent);
+    }
+
+    .subnet-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 640px) {
+      .subnet-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .subnet {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 0.75rem;
+      padding: 1rem;
+    }
+
+    .subnet-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .data-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 0.75rem;
+      padding: 1rem;
+    }
+
+    .data-card h4 {
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .data-card p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Monospace / Code Blocks estilizados */
+    .config-line {
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 0.75rem;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+      color: #38bdf8;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>AgendaPro — Infraestructura AWS</h1>
+    <p class="subtitle">Arquitectura serverless, cloud-native, multi-AZ — Desplegada con Terraform</p>
+  </header>
+
+  <!-- Leyenda Interactiva -->
+  <div class="legend">
+    <span class="legend-item"><span class="legend-dot cf"></span>CloudFront</span>
+    <span class="legend-item"><span class="legend-dot s3"></span>S3 Frontend</span>
+    <span class="legend-item"><span class="legend-dot alb"></span>ALB</span>
+    <span class="legend-item"><span class="legend-dot ecs"></span>ECS Fargate</span>
+    <span class="legend-item"><span class="legend-dot dynamo"></span>DynamoDB</span>
+    <span class="legend-item"><span class="legend-dot lambda"></span>Lambda</span>
+    <span class="legend-item"><span class="legend-dot sns"></span>SNS</span>
+    <span class="legend-item"><span class="legend-dot s3b"></span>S3 Assets</span>
+    <span class="legend-item"><span class="legend-dot cw"></span>CloudWatch</span>
+  </div>
+
+  <!-- Contenedor del Diagrama Visual -->
+  <div class="architecture-flow">
+    
+    <!-- 1. Capa de Usuarios -->
+    <div class="block">
+      <div class="block-title">Usuarios</div>
+      <div class="users-grid">
+        <div class="user-card">
+          <h3>Cliente</h3>
+          <p>Portal Público de Reservas</p>
+        </div>
+        <div class="user-card">
+          <h3>Profesional</h3>
+          <p>Dashboard Privado de Gestión</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-arrow">▼</div>
+
+    <!-- 2. Capa de Cloudfront -->
+    <div class="block">
+      <div class="block-title">
+        Amazon CloudFront (CDN) <span class="badge badge-cf">Edge Routing</span>
+      </div>
+      <ul class="list-details">
+        <li><strong>Default Cache Behavior (/*):</strong> Origin = S3 Frontend Bucket (SPA Router)</li>
+        <li><strong>Ordered Cache Behavior (/api/*):</strong> Origin = Application Load Balancer (ALB)</li>
+        <li><strong>Seguridad & Optimización:</strong> Viewer Protocol Policy (Redirect HTTPS) | Compression Enabled</li>
+      </ul>
+    </div>
+
+    <div class="flow-arrow">▼</div>
+
+    <!-- 3. División Frontend / ALB-Backend -->
+    <div class="split-grid">
+      <!-- S3 Frontend -->
+      <div class="block">
+        <div class="block-title">
+          S3 Static Hosting <span class="badge badge-s3">Frontend</span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted)">Contenedor del bundle SPA compilado de React + Vite.</p>
+        <ul class="list-details">
+          <li>index.html & assets estáticos</li>
+          <li>Acceso seguro mediante <strong>OAC</strong> (Origin Access Control)</li>
+          <li>Redirección custom en errores 404 para React Router</li>
+        </ul>
+      </div>
+
+      <!-- ALB & ECS -->
+      <div class="block">
+        <div class="block-title">
+          Application Load Balancer (ALB) <span class="badge badge-alb">Layer 7 routing</span>
+        </div>
+        <div style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.05); border-radius: 0.5rem; padding: 1rem;">
+          <h4 style="font-size: 0.85rem; margin-bottom: 0.5rem; color: var(--color-ecs);">ECS Fargate Container Service</h4>
+          <ul class="list-details" style="margin-top: 0;">
+            <li><strong>Task Specs:</strong> 256 CPU / 512 MB Serverless Tasks (warm / sin EC2)</li>
+            <li><strong>Servidor:</strong> API Node.js + Express expuesta en puerto <span class="config-line">3000</span></li>
+            <li><strong>Health Check:</strong> Periódico en <span class="config-line">GET /health</span> cada 30 segundos</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-arrow">▼</div>
+
+    <!-- 4. VPC Multi-AZ -->
+    <div class="block vpc-container">
+      <div class="block-title" style="color: #c084fc;">VPC Red Privada (us-east-1)</div>
+      
+      <!-- Subnets -->
+      <div class="subnet-grid">
+        <div class="subnet">
+          <div class="subnet-title">Public Subnet 1 (us-east-1a)</div>
+          <p style="font-size: 0.75rem; color: var(--text-muted)">Hosts ALB Nodes & ECS Task Instances</p>
+        </div>
+        <div class="subnet">
+          <div class="subnet-title">Public Subnet 2 (us-east-1b)</div>
+          <p style="font-size: 0.75rem; color: var(--text-muted)">Hosts ALB Nodes & ECS Task Instances (HA)</p>
+        </div>
+      </div>
+
+      <!-- Data & Backend Resources Grid -->
+      <div class="data-grid">
+        <!-- DynamoDB -->
+        <div class="data-card">
+          <h4>DynamoDB <span class="badge badge-dynamo">DB</span></h4>
+          <p>
+            <strong>Estrategia:</strong> Single Table Design<br>
+            <strong>Index:</strong> PK id (fecha#hora)<br>
+            <strong>Performance:</strong> Streams reactivos activos (NEW_IMAGE)
+          </p>
+        </div>
+
+        <!-- S3 Assets -->
+        <div class="data-card">
+          <h4>Amazon S3 <span class="badge badge-s3b">Assets</span></h4>
+          <p>
+            <strong>Uso:</strong> Logotipos y archivos cargados por profesionales.<br>
+            <strong>Seguridad:</strong> Bloqueo de acceso público (Servido vía CloudFront).
+          </p>
+        </div>
+
+        <!-- CloudWatch -->
+        <div class="data-card">
+          <h4>CloudWatch <span class="badge badge-cw">Logs</span></h4>
+          <p>
+            <strong>Grupo:</strong> <span class="config-line">/ecs/agendapro</span><br>
+            <strong>Retención:</strong> 7 días.<br>
+            <strong>Alarmas:</strong> CPU >80%, Errores 5XX >1%
+          </p>
+        </div>
+
+        <!-- Lambda Notificador -->
+        <div class="data-card">
+          <h4>AWS Lambda <span class="badge badge-lambda">Serverless</span></h4>
+          <p>
+            <strong>Script:</strong> Node.js 20.x<br>
+            <strong>Activador:</strong> DynamoDB stream.<br>
+            <strong>Destino:</strong> Envío inmediato a SNS Topic.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-arrow">▼</div>
+
+    <!-- 5. Notificaciones SNS -->
+    <div class="block" style="border-color: rgba(244, 63, 94, 0.3)">
+      <div class="block-title" style="color: var(--color-sns);">Capa de Mensajería (SNS)</div>
+      <ul class="list-details">
+        <li><strong>Notificaciones:</strong> Eventos de DynamoDB Streams procesados en tiempo real.</li>
+        <li><strong>Canal Activo:</strong> Suscripción por Email de SNS Topic.</li>
+        <li><strong>Destinatario:</strong> Notificaciones directas a <span class="config-line">admin@agendapro.cl</span></li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

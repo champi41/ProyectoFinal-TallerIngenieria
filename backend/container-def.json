@@ -1,0 +1,56 @@
+[
+  {
+    "name": "backend",
+    "image": "160621358635.dkr.ecr.us-east-1.amazonaws.com/agendapro-backend:latest",
+    "cpu": 0,
+    "portMappings": [
+      {
+        "containerPort": 3000,
+        "hostPort": 3000,
+        "protocol": "tcp"
+      }
+    ],
+    "essential": true,
+    "environment": [
+      {
+        "name": "AWS_REGION",
+        "value": "us-east-1"
+      },
+      {
+        "name": "DYNAMODB_TABLE",
+        "value": "agendapro-reservas"
+      },
+      {
+        "name": "PORT",
+        "value": "3000"
+      },
+      {
+        "name": "JWT_SECRET",
+        "value": "change-me-agendapro-jwt-secret"
+      },
+      {
+        "name": "PROFESSIONAL_PASSWORD",
+        "value": "AgendaPro2026!"
+      },
+      {
+        "name": "PROFESSIONAL_USERNAME",
+        "value": "profesional"
+      },
+      {
+        "name": "S3_BUCKET_NAME",
+        "value": "agendapro-assets-dev"
+      }
+    ],
+    "mountPoints": [],
+    "volumesFrom": [],
+    "logConfiguration": {
+      "logDriver": "awslogs",
+      "options": {
+        "awslogs-group": "/ecs/agendapro",
+        "awslogs-region": "us-east-1",
+        "awslogs-stream-prefix": "backend"
+      }
+    },
+    "systemControls": []
+  }
+]
